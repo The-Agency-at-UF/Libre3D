@@ -225,6 +225,7 @@ export function TransitionActionEditor({ action, entities, states, isReadOnly, i
                       <span className="transition-step-unit">s</span>
                       <Select
                         className="transition-step-easing"
+                        ariaLabel={`Easing from ${index} to ${index + 1}`}
                         options={EASINGS}
                         value={action.steps[index - 1].easing}
                         onChange={(easing) => setStep(index - 1, { easing: easing as Easing })}
@@ -234,6 +235,7 @@ export function TransitionActionEditor({ action, entities, states, isReadOnly, i
                   <div className="transition-row">
                     <span className="transition-row-number">{index + 1}</span>
                     <Select
+                      ariaLabel={`State ${index + 1}`}
                       options={stateOptions(index, ref)}
                       // Scrolling reads a Current row 1 as Base (sceneRuntime.ts), so it shows as Base.
                       value={isScrubbed && ref === "current" ? "base" : ref}

@@ -148,6 +148,7 @@ export function PathPanel({ entities }: PathPanelProps) {
       <PathField label="Caps">
         <Select
           className=""
+          ariaLabel="Caps"
           options={CAP_OPTIONS}
           value={stroke.caps}
           onChange={(caps) => updatePathStrokes(ids, { caps: caps as CapStyle })}
@@ -178,6 +179,7 @@ export function PathPanel({ entities }: PathPanelProps) {
           <PathField label="Point Type">
             <Select
               className=""
+              ariaLabel="Point Type"
               options={POINT_MODE_OPTIONS}
               value={path.points[pickedPoints[0]].mode}
               onChange={(mode) => updatePath(entity.id, setPointModes(path, pickedPoints, mode as PathPoint["mode"]))}

@@ -64,6 +64,7 @@ export function EditEventPanel({ event, onClose }: EditEventPanelProps) {
           <div className="event-trigger">
             <i className={`ti ti-${trigger.icon}`}></i>
             <Select
+              ariaLabel="Event trigger"
               options={EVENT_TRIGGERS.map(({ value, label }) => ({ value, label }))}
               value={event.trigger}
               onChange={(value) => updateEvent(event.id, { trigger: value as EventTrigger })}

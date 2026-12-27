@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 
 interface PanelSectionProps {
   title: string;
@@ -10,6 +10,14 @@ interface PanelSectionProps {
   titleAction?: ReactNode;
 }
 
+/**
+ * A click in the summary folds the section; one on its controls shouldn't. A checkbox (the Effects
+ * toggle) never folds it, and cancelling its click would undo the change it just made.
+ */
+const keepSectionOpen = (event: MouseEvent) => {
+  if (!(event.target instanceof HTMLInputElement)) event.preventDefault();
+};
+
 export function PanelSection({ title, children, defaultOpen = true, action, titleAction }: PanelSectionProps) {
   return (
     <details className="section" open={defaultOpen}>
@@ -18,14 +26,13 @@ export function PanelSection({ title, children, defaultOpen = true, action, titl
           <i className="ti ti-chevron-right chevron"></i>
           <span className="section-label">{title}</span>
           {titleAction && (
-            <div className="section-action" onClick={(event) => event.preventDefault()}>
+            <div className="section-action" onClick={keepSectionOpen}>
               {titleAction}
             </div>
           )}
         </div>
         {action && (
-          // A click in the summary folds the section; one on the action shouldn't.
-          <div className="section-action" onClick={(event) => event.preventDefault()}>
+          <div className="section-action" onClick={keepSectionOpen}>
             {action}
           </div>
         )}

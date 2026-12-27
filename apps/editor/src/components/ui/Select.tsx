@@ -5,16 +5,19 @@ interface SelectOption {
 
 interface SelectProps {
   label?: string;
+  /** The accessible name when there's no `label` to show. */
+  ariaLabel?: string;
   options: SelectOption[];
   value: string;
   onChange: (val: string) => void;
   className?: string;
 }
 
-export function Select({ label, options, value, onChange, className = "w-60" }: SelectProps) {
+export function Select({ label, ariaLabel, options, value, onChange, className = "w-60" }: SelectProps) {
   const selectNode = (
     <div className={`select-wrap ${className}`} style={{ flex: 1, width: "100%" }}>
       <select
+        aria-label={ariaLabel ?? label}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         style={{ width: "100%" }}

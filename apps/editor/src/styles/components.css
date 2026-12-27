@@ -1524,6 +1524,7 @@
 .btn-chip.primary {
   background: var(--accent);
   border-color: var(--accent);
+  color: var(--text-on-accent);
 }
 
 .btn-chip.primary:hover {
@@ -1571,7 +1572,6 @@
   padding-top: 12px;
 }
 
-  color: var(--text-on-accent);
 /* Remove old bottom-border approach */
 .panel-body .section:not(:last-child) {
   border-bottom: none;
@@ -1920,6 +1920,11 @@ input[type="range"] {
   cursor: pointer;
 }
 
+input[type="range"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
+}
+
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
@@ -1956,8 +1961,25 @@ input[type="range"]::-moz-range-thumb {
   flex-shrink: 0;
 }
 
+/* Unseen but there, over the track: it takes the clicks, and the keyboard can reach it. */
 .toggle input {
-  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.toggle input:disabled {
+  cursor: default;
+}
+
+.toggle input:focus-visible + .toggle-track {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .toggle-track {

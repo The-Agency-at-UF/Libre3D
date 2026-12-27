@@ -19,6 +19,7 @@ import type { EffectName } from "../../viewport/postProcessing";
 import { NumberField } from "../ui/NumberField";
 import { PanelSection } from "../ui/PanelSection";
 import { Slider } from "../ui/Slider";
+import { Toggle } from "../ui/Switch";
 import { SideDrawer } from "./SideDrawer";
 
 interface EffectValue {
@@ -136,10 +137,12 @@ export function EffectsPanel() {
       title="Effects"
       defaultOpen={true}
       action={
-        <label className="toggle" title={postProcessing.enabled ? "Turn every effect off" : "Turn the effects on"}>
-          <input type="checkbox" aria-label="Effects" checked={postProcessing.enabled} onChange={(event) => updatePostProcessing({ enabled: event.target.checked })} />
-          <span className="toggle-track" />
-        </label>
+        <Toggle
+          label="Effects"
+          title={postProcessing.enabled ? "Turn every effect off" : "Turn the effects on"}
+          checked={postProcessing.enabled}
+          onChange={(enabled) => updatePostProcessing({ enabled })}
+        />
       }
     >
       <div className={`effects ${postProcessing.enabled ? "" : "off"}`}>

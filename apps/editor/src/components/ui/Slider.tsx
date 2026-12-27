@@ -36,6 +36,7 @@ export function Slider({ label, min, max, step = 1, value, onChange }: SliderPro
         <input
           ref={inputRef}
           type="range"
+          aria-label={label}
           min={min}
           max={max}
           step={step}
