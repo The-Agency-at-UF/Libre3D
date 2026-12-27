@@ -1098,7 +1098,6 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  /* Narrow enough to stay clear of the navigation gizmo in the top-right corner. */
   width: max-content;
   max-width: min(400px, calc(100% - 2.5rem));
   padding: 0.5rem 0.5rem 0.5rem 0.875rem;
@@ -1111,6 +1110,28 @@
   color: var(--text-secondary);
   font-family: var(--font);
   font-size: var(--font-size-xs);
+}
+
+/* Narrower than this, a centred banner reaches the navigation gizmo: it sits to the gizmo's left
+   instead, in the space up to the left sidebar (at its default width), its button wrapping under
+   the text once that's tight. 432px: the gizmo, its offset from the right edge, and a 16px gap. */
+@media (max-width: 1270px) {
+  .read-only-banner {
+    left: auto;
+    right: 432px;
+    transform: none;
+    flex-wrap: wrap;
+    box-sizing: border-box;
+    max-width: clamp(220px, calc(100% - 432px - 292px), 424px);
+  }
+
+  .read-only-banner-text {
+    flex: 1 1 150px;
+  }
+
+  .read-only-banner-action {
+    margin-left: auto;
+  }
 }
 
 .read-only-banner-icon {
