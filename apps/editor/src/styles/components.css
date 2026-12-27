@@ -937,6 +937,15 @@
   transition: opacity 120ms ease;
 }
 
+/* Narrower than this, the centred .floating-toolbar reaches the gizmo's corner: it drops below the
+   toolbar. The library sets `top` inline (hence !important), and its own offset is a margin on it.
+   A width query, since the gizmo measures its place again when the window resizes. */
+@media (max-width: 1110px) {
+  .libre3d-viewport-gizmo {
+    top: 3.75rem !important;
+  }
+}
+
 .projection-toggle-capsule {
   background: var(--bg-panel);
   backdrop-filter: blur(25px);
