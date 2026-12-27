@@ -3,7 +3,7 @@ import * as THREE from "three";
 import type { SceneRenderer } from "../rendererSettings";
 import { useEditorStore } from "../../store/useEditorStore";
 import { getSelectionRootId } from "../../scene/entityIndex";
-import { pickEntityAt } from "../pickEntity";
+import { isShown, pickEntityAt } from "../pickEntity";
 import { editPath } from "./useViewportPenTool";
 import type { TransformControls } from "three/examples/jsm/controls/TransformControls.js";
 
@@ -86,7 +86,7 @@ export function useViewportRaycaster(
       const hitIds: string[] = [];
 
       meshMap.forEach((obj, entityId) => {
-        if (!obj.visible || obj.userData.locked) return;
+        if (!isShown(obj) || obj.userData.locked) return;
 
         obj.getWorldPosition(worldPos);
 
