@@ -1706,6 +1706,19 @@ if (!useEditorStore.persist.hasHydrated()) {
   useEditorStore.temporal.getState().clear();
 }
 
+// Undo and redo put `entities` back but not the selection, which could then name an object that's
+// gone, with the gizmo still attached to it. Not an undo step: nothing undo restores changes.
+useEditorStore.subscribe(
+  (state) => state.entities,
+  (entities) => {
+    const { selectedEntityIds } = useEditorStore.getState();
+    if (selectedEntityIds.length === 0) return;
+    const { byId } = getEntityIndex(entities);
+    const stillThere = selectedEntityIds.filter((id) => byId.has(id));
+    if (stillThere.length < selectedEntityIds.length) useEditorStore.setState({ selectedEntityIds: stillThere });
+  },
+);
+
 // Dev server only. A hot update of this module, or of anything it imports, would hand the open
 // editor a new store holding the starter scene while a cloud scene is still open, and autosave
 // would save that over the scene. Reloading the page instead reopens the scene from the cloud.

@@ -242,6 +242,19 @@ describe("undo history", () => {
     expect(useEditorStore.temporal.getState().pastStates).toHaveLength(1);
   });
 
+  it("drops an object that undo removes from the selection, and redo still brings it back", async () => {
+    const { useEditorStore } = await loadStore();
+    useEditorStore.getState().loadScene({ entities: [entity("cube-1"), light] });
+    const sphereId = useEditorStore.getState().addEntity("sphere");
+    useEditorStore.getState().selectEntities(["cube-1", sphereId]);
+
+    useEditorStore.temporal.getState().undo();
+    expect(useEditorStore.getState().selectedEntityIds).toEqual(["cube-1"]);
+
+    useEditorStore.temporal.getState().redo();
+    expect(useEditorStore.getState().entities.some((e) => e.id === sphereId)).toBe(true);
+  });
+
   it("leaves the camera out: moving the view records nothing, and undo doesn't move it", async () => {
     const { useEditorStore } = await loadStore();
     useEditorStore.getState().loadScene({ entities: [entity("cube-1"), light] });
