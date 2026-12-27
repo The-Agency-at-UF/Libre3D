@@ -31,15 +31,27 @@ export function FloatingToolbar({
   const [isPenMenuOpen, setIsPenMenuOpen] = useState(false);
   const penMenuRef = useRef<HTMLDivElement | null>(null);
 
-  // A press anywhere outside the pen menu closes it.
+  const shapeMenuRef = useRef<HTMLDivElement | null>(null);
+
+  // A press anywhere outside an open menu closes it, and so does Escape.
   useEffect(() => {
-    if (!isPenMenuOpen) return;
+    if (!isPenMenuOpen && !isShapeDropdownOpen) return;
     const onPointerDown = (event: PointerEvent) => {
       if (!penMenuRef.current?.contains(event.target as Node)) setIsPenMenuOpen(false);
+      if (!shapeMenuRef.current?.contains(event.target as Node)) setIsShapeDropdownOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setIsPenMenuOpen(false);
+      setIsShapeDropdownOpen(false);
     };
     document.addEventListener("pointerdown", onPointerDown, true);
-    return () => document.removeEventListener("pointerdown", onPointerDown, true);
-  }, [isPenMenuOpen]);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown, true);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [isPenMenuOpen, isShapeDropdownOpen, setIsShapeDropdownOpen]);
 
   const handleFileSelected = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -131,7 +143,7 @@ export function FloatingToolbar({
       </button>
 
       {/* Add Shape Dropdown Wrapper */}
-      <div style={{ position: "relative", display: "inline-block" }}>
+      <div ref={shapeMenuRef} style={{ position: "relative", display: "inline-block" }}>
         <button
           className="toolbar-btn"
           type="button"
