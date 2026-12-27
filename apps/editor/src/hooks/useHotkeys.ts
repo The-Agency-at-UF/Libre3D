@@ -23,6 +23,9 @@ export function useHotkeys({ onDuplicate, onNewFile, onSave }: UseHotkeysProps =
         return;
       }
 
+      // An open dialog has the keyboard: Delete must not remove the selected object behind it.
+      if (document.querySelector('dialog[open], [aria-modal="true"]')) return;
+
       // Don't trigger hotkeys if user is typing in an input field. Undo is the exception from a
       // slider, which keeps focus after a drag, and from a toggle reached with Tab: neither holds
       // text to undo, so it steps history like everywhere else.

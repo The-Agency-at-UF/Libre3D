@@ -34,7 +34,7 @@ export function BatchRenameDialog({ onClose }: { onClose: () => void }) {
   return (
     <>
       <div className="hierarchy-context-overlay" onClick={onClose} />
-      <div className="hierarchy-batch-rename" onKeyDown={handleKeyDown}>
+      <div className="hierarchy-batch-rename" role="dialog" aria-modal="true" aria-label="Batch Rename" onKeyDown={handleKeyDown}>
         <div className="hierarchy-batch-rename-title">
           Batch Rename ({selectedCount} selected)
         </div>
