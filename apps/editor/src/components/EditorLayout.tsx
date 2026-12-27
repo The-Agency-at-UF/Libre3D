@@ -356,6 +356,7 @@ export function EditorLayout({
           setIsModalOpen={sidebarUI.setIsModalOpen}
           setActiveTab={sidebarUI.setActiveTab}
           canShare={publishing !== null}
+          account={account}
           assetsView={sidebarUI.assetsView}
           setAssetsView={sidebarUI.setAssetsView}
         />

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useShallow } from "zustand/shallow";
 import { useEditorStore } from "../store/useEditorStore";
+import type { MenuAccount } from "./HamburgerMenu";
 import { InspectorTopbar } from "./inspector/InspectorTopbar";
 import { StatesPanel } from "./inspector/StatesPanel";
 import { EventsPanel } from "./inspector/EventsPanel";
@@ -23,6 +24,8 @@ export interface RightSidebarProps {
   setActiveTab: (tab: "export" | "share") => void;
   /** False hides the Share button (a guest's scene isn't in the cloud). */
   canShare: boolean;
+  /** Who is signed in. Null for a guest. */
+  account: MenuAccount | null;
   /**
    * The Material Assets drawer: closed (null), its list, or the builder for one material. Held by
    * the layout (useRightSidebarState), not here or in the Materials panel that opens it, so the left
@@ -32,7 +35,7 @@ export interface RightSidebarProps {
   setAssetsView: (view: AssetsView | null) => void;
 }
 
-export function RightSidebar({ setIsModalOpen, setActiveTab, canShare, assetsView, setAssetsView }: RightSidebarProps) {
+export function RightSidebar({ setIsModalOpen, setActiveTab, canShare, account, assetsView, setAssetsView }: RightSidebarProps) {
   const viewportZoom = useEditorStore((state) => state.viewportZoom);
   const hasSelection = useEditorStore((state) => state.selectedEntityIds.length > 0);
   const isPreviewMode = useEditorStore((state) => state.isPreviewMode);
@@ -71,6 +74,7 @@ export function RightSidebar({ setIsModalOpen, setActiveTab, canShare, assetsVie
         setIsModalOpen={setIsModalOpen}
         setActiveTab={setActiveTab}
         canShare={canShare}
+        account={account}
         viewportZoom={viewportZoom}
         hasSelection={hasSelection}
       />

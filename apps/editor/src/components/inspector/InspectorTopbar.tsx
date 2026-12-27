@@ -1,12 +1,15 @@
 import { useRef, useState, type KeyboardEvent } from "react";
 import { useEditorStore } from "../../store/useEditorStore";
 import { HelpMenu } from "../HelpMenu";
+import type { MenuAccount } from "../HamburgerMenu";
 
 interface InspectorTopbarProps {
   setIsModalOpen: (open: boolean) => void;
   setActiveTab: (tab: "export" | "share") => void;
   /** False hides the Share button (a guest's scene isn't in the cloud). */
   canShare: boolean;
+  /** Whose initial the avatar shows. Null for a guest, who gets a person icon. */
+  account: MenuAccount | null;
   viewportZoom: number;
   hasSelection: boolean;
 }
@@ -15,6 +18,7 @@ export function InspectorTopbar({
   setIsModalOpen,
   setActiveTab,
   canShare,
+  account,
   viewportZoom,
   hasSelection,
 }: InspectorTopbarProps) {
@@ -56,10 +60,15 @@ export function InspectorTopbar({
     zoomButton.current?.focus();
   };
 
+  const initial = account?.email?.trim().charAt(0).toUpperCase();
+  const avatarLabel = account ? `Signed in${account.email ? ` as ${account.email}` : ""}` : "Guest";
+
   return (
     <div className="topbar">
       <div className="topbar-left">
-        <div className="avatar">E</div>
+        <div className="avatar" role="img" aria-label={avatarLabel} title={avatarLabel}>
+          {initial || <i className="ti ti-user" aria-hidden="true"></i>}
+        </div>
         <div className="zoom-menu-wrap" onKeyDown={handleMenuKeyDown}>
           <button
             ref={zoomButton}
