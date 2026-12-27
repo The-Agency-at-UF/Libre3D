@@ -129,6 +129,8 @@ export function useViewportGizmo(
         element = container.querySelector<HTMLElement>(`.${GIZMO_CLASS_NAME}`);
         if (!element) return;
         element.appendChild(canvas);
+        // A rebuild measured the gizmo while the canvas was off the page, so it would draw outside it.
+        gizmo.update();
       }
       const { clientWidth: width, clientHeight: height } = element;
       gizmoRenderer.getSize(size);
