@@ -34,7 +34,7 @@ const iconClassForEntity = (entity: Entity): string => {
     case "sphere":
       return "ti ti-sphere";
     case "torus":
-      return "ti ti-torus";
+      return "ti ti-lifebuoy";
     case "plane":
       return "ti ti-square";
     case "path":

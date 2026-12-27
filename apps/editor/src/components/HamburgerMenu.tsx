@@ -144,7 +144,7 @@ export function HamburgerMenu({
               onClick={() => handleItemClick(onToggleAxisGuides)}
             >
               <span>
-                <i className={showAxisGuides ? "ti ti-axis-3d" : "ti ti-axis-3d"} style={{ marginRight: "6px", opacity: showAxisGuides ? 1 : 0.4 }}></i>
+                <i className="ti ti-gizmo" style={{ marginRight: "6px", opacity: showAxisGuides ? 1 : 0.4 }}></i>
                 Axis Guidelines
               </span>
               <span className="hamburger-dropdown-shortcut">{showAxisGuides ? "On" : "Off"}</span>
