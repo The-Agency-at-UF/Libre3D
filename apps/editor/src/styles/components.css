@@ -1444,6 +1444,10 @@
   display: flex;
   align-items: center;
   gap: 4px;
+  padding: 0;
+  background: none;
+  border: none;
+  font-family: var(--font);
   color: var(--text-secondary);
   font-size: 11px;
   cursor: pointer;
@@ -1451,6 +1455,48 @@
 
 .viewport-pill i {
   font-size: 10px;
+}
+
+/* The zoom menu, opened by the pill. Its items are the hamburger menu's (.hamburger-dropdown-btn). */
+.zoom-menu-wrap {
+  position: relative;
+}
+
+.zoom-menu-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+}
+
+.zoom-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  min-width: 170px;
+  margin-top: 6px;
+  padding: 4px;
+  background: var(--bg-main);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 8px 24px var(--backdrop-bg);
+}
+
+.zoom-menu .hamburger-dropdown-btn[aria-current="true"] {
+  background: var(--bg-hover);
+  font-weight: 600;
+}
+
+.zoom-menu .hamburger-dropdown-btn .ti {
+  margin-right: 6px;
+}
+
+.zoom-menu-divider {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--border);
 }
 
 .topbar-right {

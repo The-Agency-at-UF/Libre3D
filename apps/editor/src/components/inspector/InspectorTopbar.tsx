@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import { useEditorStore } from "../../store/useEditorStore";
 import { HelpMenu } from "../HelpMenu";
 
@@ -19,6 +19,7 @@ export function InspectorTopbar({
   hasSelection,
 }: InspectorTopbarProps) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const zoomButton = useRef<HTMLButtonElement>(null);
   const setEditorState = useEditorStore((state) => state.setEditorState);
   const isPreviewMode = useEditorStore((state) => state.isPreviewMode);
   const setPreviewMode = useEditorStore((state) => state.setPreviewMode);
@@ -47,194 +48,72 @@ export function InspectorTopbar({
     setDropdownOpen(false);
   };
 
+  // Escape closes the menu and puts the keyboard back on its button.
+  const handleMenuKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== "Escape" || !dropdownOpen) return;
+    event.stopPropagation();
+    setDropdownOpen(false);
+    zoomButton.current?.focus();
+  };
+
   return (
     <div className="topbar">
       <div className="topbar-left">
         <div className="avatar">E</div>
-        <div style={{ position: "relative" }}>
-          <div
+        <div className="zoom-menu-wrap" onKeyDown={handleMenuKeyDown}>
+          <button
+            ref={zoomButton}
+            type="button"
             className="viewport-pill"
-            style={{ cursor: "pointer", display: "flex", alignItems: "center", gap: "4px" }}
+            aria-label={`Zoom: ${viewportZoom}%`}
+            aria-expanded={dropdownOpen}
             onClick={() => setDropdownOpen(!dropdownOpen)}
           >
             <span>{viewportZoom}%</span>
-            <i className="ti ti-chevron-down" style={{ fontSize: "10px" }}></i>
-          </div>
+            <i className="ti ti-chevron-down" aria-hidden="true"></i>
+          </button>
           {dropdownOpen && (
             <>
-              <div
-                style={{
-                  position: "fixed",
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  zIndex: 99,
-                }}
-                onClick={() => setDropdownOpen(false)}
-              />
-              <div
-                style={{
-                  position: "absolute",
-                  top: "100%",
-                  left: 0,
-                  marginTop: "6px",
-                  background: "#181d2e",
-                  border: "1px solid rgba(255, 255, 255, 0.08)",
-                  borderRadius: "6px",
-                  boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.5)",
-                  zIndex: 100,
-                  minWidth: "160px",
-                  overflow: "hidden",
-                }}
-              >
+              <div className="zoom-menu-overlay" onClick={() => setDropdownOpen(false)} />
+              <div className="zoom-menu">
                 {zoomPresets.map((preset) => (
-                  <div
+                  <button
                     key={preset}
-                    style={{
-                      padding: "6px 12px",
-                      cursor: "pointer",
-                      fontSize: "11px",
-                      color: viewportZoom === preset ? "#fff" : "rgba(255, 255, 255, 0.7)",
-                      background: viewportZoom === preset ? "rgba(255, 255, 255, 0.08)" : "transparent",
-                      transition: "background 0.15s, color 0.15s",
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.background = "rgba(255, 255, 255, 0.05)";
-                      e.currentTarget.style.color = "#fff";
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.background =
-                        viewportZoom === preset ? "rgba(255, 255, 255, 0.08)" : "transparent";
-                      e.currentTarget.style.color =
-                        viewportZoom === preset ? "#fff" : "rgba(255, 255, 255, 0.7)";
-                    }}
+                    type="button"
+                    className="hamburger-dropdown-btn"
+                    aria-current={viewportZoom === preset}
                     onClick={() => {
                       setEditorState({ viewportZoom: preset });
                       setDropdownOpen(false);
                     }}
                   >
                     {preset}%
-                  </div>
+                  </button>
                 ))}
-
-                <div style={{ height: "1px", background: "rgba(255, 255, 255, 0.08)", margin: "4px 0" }} />
-
-                {/* Zoom In */}
-                <div
-                  style={{
-                    padding: "6px 12px",
-                    cursor: "pointer",
-                    fontSize: "11px",
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    color: "rgba(255, 255, 255, 0.7)",
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.background = "rgba(255, 255, 255, 0.05)";
-                    e.currentTarget.style.color = "#fff";
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.background = "transparent";
-                    e.currentTarget.style.color = "rgba(255, 255, 255, 0.7)";
-                  }}
-                  onClick={handleZoomIn}
-                >
+                <div className="zoom-menu-divider" />
+                <button type="button" className="hamburger-dropdown-btn" onClick={handleZoomIn}>
                   <span>Zoom In</span>
-                  <span style={{ fontSize: "9px", opacity: 0.5 }}>Ctrl + =</span>
-                </div>
-
-                {/* Zoom Out */}
-                <div
-                  style={{
-                    padding: "6px 12px",
-                    cursor: "pointer",
-                    fontSize: "11px",
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    color: "rgba(255, 255, 255, 0.7)",
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.background = "rgba(255, 255, 255, 0.05)";
-                    e.currentTarget.style.color = "#fff";
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.background = "transparent";
-                    e.currentTarget.style.color = "rgba(255, 255, 255, 0.7)";
-                  }}
-                  onClick={handleZoomOut}
-                >
+                  <span className="hamburger-dropdown-shortcut">Ctrl + =</span>
+                </button>
+                <button type="button" className="hamburger-dropdown-btn" onClick={handleZoomOut}>
                   <span>Zoom Out</span>
-                  <span style={{ fontSize: "9px", opacity: 0.5 }}>Ctrl + -</span>
-                </div>
-
-                <div style={{ height: "1px", background: "rgba(255, 255, 255, 0.08)", margin: "4px 0" }} />
-
-                {/* Center on Object */}
-                <div
-                  style={{
-                    padding: "6px 12px",
-                    cursor: hasSelection ? "pointer" : "not-allowed",
-                    fontSize: "11px",
-                    color: hasSelection ? "rgba(255, 255, 255, 0.7)" : "rgba(255, 255, 255, 0.3)",
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                  }}
-                  onMouseEnter={(e) => {
-                    if (hasSelection) {
-                      e.currentTarget.style.background = "rgba(255, 255, 255, 0.05)";
-                      e.currentTarget.style.color = "#fff";
-                    }
-                  }}
-                  onMouseLeave={(e) => {
-                    if (hasSelection) {
-                      e.currentTarget.style.background = "transparent";
-                      e.currentTarget.style.color = "rgba(255, 255, 255, 0.7)";
-                    }
-                  }}
-                  onClick={triggerCenterOnObject}
-                >
-                  <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                    <i className="ti ti-focus-2" style={{ fontSize: "12px" }}></i>
-                    <span>Center on Object</span>
-                  </div>
-                  <span style={{ fontSize: "9px", opacity: 0.5 }}>F</span>
-                </div>
-
-                {/* Orient to Object */}
-                <div
-                  style={{
-                    padding: "6px 12px",
-                    cursor: hasSelection ? "pointer" : "not-allowed",
-                    fontSize: "11px",
-                    color: hasSelection ? "rgba(255, 255, 255, 0.7)" : "rgba(255, 255, 255, 0.3)",
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                  }}
-                  onMouseEnter={(e) => {
-                    if (hasSelection) {
-                      e.currentTarget.style.background = "rgba(255, 255, 255, 0.05)";
-                      e.currentTarget.style.color = "#fff";
-                    }
-                  }}
-                  onMouseLeave={(e) => {
-                    if (hasSelection) {
-                      e.currentTarget.style.background = "transparent";
-                      e.currentTarget.style.color = "rgba(255, 255, 255, 0.7)";
-                    }
-                  }}
-                  onClick={triggerOrientToObject}
-                >
-                  <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                    <i className="ti ti-compass" style={{ fontSize: "12px" }}></i>
-                    <span>Orient to Object</span>
-                  </div>
-                  <span style={{ fontSize: "9px", opacity: 0.5 }}>F</span>
-                </div>
+                  <span className="hamburger-dropdown-shortcut">Ctrl + -</span>
+                </button>
+                <div className="zoom-menu-divider" />
+                <button type="button" className="hamburger-dropdown-btn" disabled={!hasSelection} onClick={triggerCenterOnObject}>
+                  <span>
+                    <i className="ti ti-focus-2" aria-hidden="true"></i>
+                    Center on Object
+                  </span>
+                  <span className="hamburger-dropdown-shortcut">F</span>
+                </button>
+                <button type="button" className="hamburger-dropdown-btn" disabled={!hasSelection} onClick={triggerOrientToObject}>
+                  <span>
+                    <i className="ti ti-compass" aria-hidden="true"></i>
+                    Orient to Object
+                  </span>
+                  <span className="hamburger-dropdown-shortcut">F</span>
+                </button>
               </div>
             </>
           )}
