@@ -3,7 +3,7 @@ import { showAlert } from "./ui/Dialog";
 
 import { EditorLayout } from "./EditorLayout";
 import { ReadOnlyBanner } from "./ReadOnlyBanner";
-import { SaveStatusIndicator } from "./SaveStatusIndicator";
+import { SaveStatusIndicator, saveNoticeFor } from "./SaveStatusIndicator";
 import { SceneNameField } from "./SceneNameField";
 import { Button } from "./ui/Button";
 import { Link } from "./ui/Link";
@@ -158,6 +158,7 @@ function EditorWorkspace({ scene, lock, hasRecoveredEdits, accountEmail }: Edito
           <SaveStatusIndicator status={saveStatus} onRetry={autosave.retry} />
         </>
       }
+      saveNotice={saveNoticeFor(saveStatus)}
       canEdit={!isViewOnly}
       onNewFile={() => void handleNewFile()}
       account={{ email: accountEmail, onSignOut: () => void handleSignOut() }}

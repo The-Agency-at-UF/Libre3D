@@ -6,13 +6,23 @@ import { editPath } from "../viewport/hooks/useViewportPenTool";
 interface UseHotkeysProps {
   onDuplicate?: () => void;
   onNewFile?: () => void;
+  /** Ctrl/Cmd+S: the editor saves by itself, so this only says so. */
+  onSave?: () => void;
 }
 
-export function useHotkeys({ onDuplicate, onNewFile }: UseHotkeysProps = {}) {
+export function useHotkeys({ onDuplicate, onNewFile, onSave }: UseHotkeysProps = {}) {
   const setEditorState = useEditorStore((state) => state.setEditorState);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      // Ctrl/Cmd+S is taken from the browser (it would open "Save page as…") everywhere, including
+      // in Play and in text fields, which the checks below skip.
+      if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === "s") {
+        event.preventDefault();
+        onSave?.();
+        return;
+      }
+
       // Don't trigger hotkeys if user is typing in an input field. Undo is the exception from a
       // slider, which keeps focus after a drag, and from a toggle reached with Tab: neither holds
       // text to undo, so it steps history like everywhere else.
@@ -149,5 +159,5 @@ export function useHotkeys({ onDuplicate, onNewFile }: UseHotkeysProps = {}) {
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [onDuplicate, onNewFile, setEditorState]);
+  }, [onDuplicate, onNewFile, onSave, setEditorState]);
 }

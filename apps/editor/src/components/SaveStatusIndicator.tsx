@@ -16,6 +16,22 @@ const formatUploadedMegabytes = (loaded: number, total: number): string => {
   return `${(loaded / MEGABYTE).toFixed(decimals)} of ${(total / MEGABYTE).toFixed(decimals)} MB`;
 };
 
+/** What Ctrl/Cmd+S says: the editor saves by itself, unless something is stopping it. */
+export function saveNoticeFor(status: SaveStatus): string {
+  switch (status.kind) {
+    case "saved":
+    case "saving":
+    case "uploading":
+      return "Your work saves automatically.";
+    case "offline":
+      return "You're offline. Your work will save when you're back.";
+    case "openElsewhere":
+      return "This tab is view only, so nothing is saved from it.";
+    default:
+      return "Your latest changes aren't saved. See the message under the scene's name.";
+  }
+}
+
 /*
  * BLOCK: SaveStatusIndicator (React Component)
  * PURPOSE: One line under the scene name saying whether the scene is saved: "Saved", "Saving…",

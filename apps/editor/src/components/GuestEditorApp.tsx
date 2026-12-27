@@ -145,6 +145,7 @@ export function GuestEditorApp({ isSignedIn }: GuestEditorAppProps) {
           </span>
         </>
       }
+      saveNotice={isKept ? "Your work saves automatically in this browser." : "Your work couldn't be saved in this browser."}
       canEdit
       onNewFile={handleStartOver}
       account={null}

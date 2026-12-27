@@ -1069,6 +1069,25 @@
   color: var(--red);
 }
 
+/* The note Ctrl/Cmd+S shows: above .viewport-bottom-overlays, over everything but dialogs. */
+.save-toast {
+  position: fixed;
+  bottom: 7rem;
+  left: 50%;
+  z-index: 1000;
+  transform: translateX(-50%);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-panel);
+  backdrop-filter: blur(25px);
+  -webkit-backdrop-filter: blur(25px);
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: var(--font-size-sm);
+  pointer-events: none;
+}
+
 /* Where the floating toolbar sits, in the same floating chrome, while the scene is view only. */
 .read-only-banner {
   position: absolute;

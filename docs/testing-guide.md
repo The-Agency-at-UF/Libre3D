@@ -197,6 +197,7 @@ Run this quick smoke test after ANY change to catch obvious regressions:
 - [ ] **State updates** (add entity → count increases)
 - [ ] **Mutations don't cause errors** (TypeScript strict mode passes)
 - [ ] **Autosave runs** (the header under the scene name goes Saving… → Saved about 2 s after an edit)
+- [ ] **Ctrl+S shows a note** that work saves automatically, or that it isn't saving (offline, view only), and never the browser's save dialog; also in a text field and in Play
 - [ ] **Persistence survives reload** (close tab completely, reopen the scene → state restored)
 - [ ] **Undo/redo work** (every action creates a checkpoint)
 - [ ] **No duplicate undo steps** (one action = one undo step)

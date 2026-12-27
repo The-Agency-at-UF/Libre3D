@@ -41,12 +41,17 @@ if (import.meta.env.DEV) {
   (window as unknown as Record<string, unknown>).__libre3dStore = useEditorStore;
 }
 
+// How long the note Ctrl/Cmd+S shows stays up.
+const SAVE_NOTICE_MS = 2_500;
+
 export interface EditorLayoutProps {
   /** The header's back button: its tooltip and where it goes. */
   backTitle: string;
   onBack: () => void;
   /** Under the back button: the scene's name and save status. */
   headerText: ReactNode;
+  /** What Ctrl/Cmd+S says, since there's nothing to save by hand: whether the scene is being saved. */
+  saveNotice: string;
   /** False while the scene is view only: the menu items that would change it are disabled. */
   canEdit: boolean;
   /** The menu's New Scene and Ctrl+N. */
@@ -80,6 +85,7 @@ export function EditorLayout({
   backTitle,
   onBack,
   headerText,
+  saveNotice,
   canEdit,
   onNewFile,
   account,
@@ -163,10 +169,20 @@ export function EditorLayout({
     });
   };
 
+  // The note Ctrl/Cmd+S shows for a moment. An object, so pressing again restarts the time.
+  const [shownSaveNotice, setShownSaveNotice] = useState<{ text: string } | null>(null);
+
+  useEffect(() => {
+    if (!shownSaveNotice) return;
+    const timer = window.setTimeout(() => setShownSaveNotice(null), SAVE_NOTICE_MS);
+    return () => window.clearTimeout(timer);
+  }, [shownSaveNotice]);
+
   // Global Hotkeys
   useHotkeys({
     onDuplicate: handleDuplicate,
     onNewFile,
+    onSave: () => setShownSaveNotice({ text: saveNotice }),
   });
 
   const handleExportAsset = async (): Promise<void> => {
@@ -230,6 +246,8 @@ export function EditorLayout({
 
   return (
     <>
+      {/* Always in the page: screen readers announce text put into a status, not a new status. */}
+      <div role="status">{shownSaveNotice && <div className="save-toast">{shownSaveNotice.text}</div>}</div>
       <div className="editor-shell">
         {/* Left Sidebar */}
         <aside
