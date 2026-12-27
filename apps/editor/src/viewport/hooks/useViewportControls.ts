@@ -244,6 +244,8 @@ export function useViewportControls(
       orbitControls.enablePan =
         isAltPressed || isSpacePressed || isMiddlePanning;
       orbitControls.enabled = !isDragging && !isPlaying && !isLookingThrough;
+      // Alt and Space drags move the view, also when they start on a handle. A drag under way keeps going.
+      transformControls.enabled = isDragging || !(isAltPressed || isSpacePressed);
 
       if (isSpacePressed && !isPlaying && !isLookingThrough) {
         orbitControls.mouseButtons.LEFT = THREE.MOUSE.PAN;

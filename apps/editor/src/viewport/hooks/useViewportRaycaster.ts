@@ -28,6 +28,7 @@ export function useViewportRaycaster(
     let pointerDownTime = 0;
     const pointerDownPos = new THREE.Vector2();
     let clickedGizmo = false;
+    let isMovingView = false;
 
     // Plain left-drag on empty canvas is otherwise a dead gesture (OrbitControls only
     // rotates/pans while Alt/Space are held), so it's free to repurpose for box-select.
@@ -124,6 +125,9 @@ export function useViewportRaycaster(
       if (useEditorStore.getState().isPreviewMode || useEditorStore.getState().penTool) return;
       // Left button only — middle-drag pans and right-click shouldn't box-select or pick.
       if (event.button !== 0) return;
+      // Alt and Space drags move the view, to the end of the press: letting go of the key first
+      // mustn't turn the rest into a box-select, which would clear the selection.
+      isMovingView = event.altKey || isSpacePressed;
       pointerDownTime = Date.now();
       pointerDownPos.set(event.clientX, event.clientY);
       clickedGizmo = transformControlsRef.current?.axis !== null;
@@ -133,7 +137,7 @@ export function useViewportRaycaster(
 
     const onPointerMove = (event: PointerEvent) => {
       // Don't hijack a gizmo drag or a camera rotate/pan gesture into a box-select.
-      if (clickedGizmo || event.altKey || isSpacePressed) return;
+      if (clickedGizmo || isMovingView || event.altKey || isSpacePressed) return;
 
       const dist = pointerDownPos.distanceTo(new THREE.Vector2(event.clientX, event.clientY));
       if (!isDragSelecting && dist > DRAG_THRESHOLD_PX) {
