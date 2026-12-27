@@ -31,14 +31,17 @@ export function CameraPanel() {
             onChange={(val) => handlePropertyChange("fov", val)}
           />
         )}
-        <Slider
-          label="Near Clip"
-          min={0.1}
-          max={20}
-          step={0.1}
-          value={cameraProperties.near}
-          onChange={(val) => handlePropertyChange("near", val)}
-        />
+        {/* The orthographic view has no near clip (orthographicNear). */}
+        {projectionMode === "perspective" && (
+          <Slider
+            label="Near Clip"
+            min={0.1}
+            max={20}
+            step={0.1}
+            value={cameraProperties.near}
+            onChange={(val) => handlePropertyChange("near", val)}
+          />
+        )}
         <Slider
           label="Far Clip"
           min={10}

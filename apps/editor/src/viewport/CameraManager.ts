@@ -5,10 +5,10 @@ import { DEFAULT_CAMERA_PROFILE } from "../scene/defaults";
 /**
  * The orthographic camera's near plane. Its view is as wide at the camera as anywhere, so zoomed out
  * it reaches below the floor there, and a near plane at the camera cut the grid and objects off in a
- * straight line. So it draws as far behind itself as ahead, unless Near Clip was raised to cut in.
+ * straight line. So it draws far behind itself too, whatever the profile's Near Clip, which is
+ * perspective's (CameraPanel shows it only there).
  */
-export const orthographicNear = ({ near, far }: Pick<CameraProfile, "near" | "far">): number =>
-  near > DEFAULT_CAMERA_PROFILE.near ? near : -far;
+export const orthographicNear = (far: number): number => -Math.max(far, DEFAULT_CAMERA_PROFILE.far);
 
 export class CameraManager {
   public perspectiveCamera: THREE.PerspectiveCamera;
@@ -29,7 +29,7 @@ export class CameraManager {
       this.orthoSize * aspect,
       this.orthoSize,
       -this.orthoSize,
-      orthographicNear(initialProfile),
+      orthographicNear(initialProfile.far),
       initialProfile.far
     );
     this.orthographicCamera.zoom = initialProfile.zoom;
@@ -66,7 +66,7 @@ export class CameraManager {
 
     this.orthographicCamera.position.set(px, py, pz);
     this.orthographicCamera.zoom = profile.zoom;
-    this.orthographicCamera.near = orthographicNear(profile);
+    this.orthographicCamera.near = orthographicNear(profile.far);
     this.orthographicCamera.far = profile.far;
     this.orthographicCamera.updateProjectionMatrix();
 

@@ -26,10 +26,9 @@ describe("the orthographic near plane", () => {
     expect(isDrawn(orthographic().camera, floor)).toBe(true);
   });
 
-  it("still cuts in where Near Clip was raised", () => {
-    const { camera } = orthographic({ near: 2 });
-    expect(camera.near).toBe(2);
-    expect(isDrawn(camera, floor)).toBe(false);
+  it("draws it whatever the profile's clip distances", () => {
+    expect(isDrawn(orthographic({ near: 0.5 }).camera, floor)).toBe(true);
+    expect(isDrawn(orthographic({ near: 20, far: 10 }).camera, floor)).toBe(true);
   });
 
   it("leaves the perspective camera's at the profile's", () => {
