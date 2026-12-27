@@ -882,7 +882,7 @@ dialog.editor-modal-backdrop::backdrop {
   left: 50%;
   transform: translateX(-50%);
   margin-top: 8px;
-  background: var(--bg-panel);
+  background: var(--bg-main);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   padding: 4px;

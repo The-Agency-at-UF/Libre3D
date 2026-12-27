@@ -160,7 +160,7 @@ export function FloatingToolbar({
               left: "50%",
               transform: "translateX(-50%)",
               marginTop: "8px",
-              background: "var(--bg-panel)",
+              background: "var(--bg-main)", // solid: the nav gizmo is behind it in narrow windows
               border: "1px solid var(--border-strong)",
               borderRadius: "var(--radius-sm)",
               padding: "4px",
