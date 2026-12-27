@@ -44,6 +44,9 @@ export function useHotkeys({ onDuplicate, onNewFile, onSave }: UseHotkeysProps =
 
       const cmdOrCtrl = event.ctrlKey || event.metaKey;
 
+      // A dropdown keeps focus after a pick, and letters pick from it: plain keys are its own.
+      if (activeEl?.tagName === "SELECT" && !cmdOrCtrl) return;
+
       // Play is for looking: Stop must find the scene and selection as they were, so only the
       // camera zoom shortcuts work while it runs.
       const isZoomShortcut = cmdOrCtrl && ["=", "+", "-"].includes(event.key);
