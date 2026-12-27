@@ -14,6 +14,7 @@ import { selectViewedObjectState, useEditorStore } from "../../store/useEditorSt
 import { getEntityIndex } from "../../scene/entityIndex";
 import { activeSceneCameraId } from "../../scene/activeCamera";
 import { aimRaycaster } from "../pickEntity";
+import { DEFAULT_VIEW_DISTANCE, viewZoomPercent } from "../viewZoom";
 import { resolveState, unwrapRotation } from "../../animation/objectStates";
 
 export function useViewportControls(
@@ -185,7 +186,7 @@ export function useViewportControls(
         // The camera the controls move: the editor's, whichever projection is on. Not `cameraRef`,
         // which points at Play's own camera during Play (useViewportPlay), so a commit landing then
         // would save Play's view into the editor's profile.
-        const liveCamera = orbitControls.object;
+        const liveCamera = orbitControls.object as THREE.Camera;
         const isPerspectiveCamera =
           liveCamera instanceof THREE.PerspectiveCamera;
         const isOrthographicCamera =
@@ -214,17 +215,7 @@ export function useViewportControls(
 
         currentState.updateProfileData(currentProfileId, nextData);
 
-        let currentZoom = 100;
-        const defaultDistance = 11.180339887498949;
-        if (isPerspectiveCamera) {
-          const dist = liveCamera.position.distanceTo(orbitControls.target);
-          currentZoom = Math.round((defaultDistance / dist) * 100);
-        } else if (isOrthographicCamera) {
-          currentZoom = Math.round(
-            (liveCamera as THREE.OrthographicCamera).zoom * 100,
-          );
-        }
-        currentZoom = Math.max(10, Math.min(500, currentZoom));
+        const currentZoom = viewZoomPercent(liveCamera, orbitControls.target);
         if (currentState.viewportZoom !== currentZoom) {
           currentState.setEditorState({ viewportZoom: currentZoom });
         }
@@ -464,15 +455,17 @@ export function useViewportControls(
         // Not in Play, and not while looking through a scene camera, whose lens is the view's.
         if (!liveCamera || !orbitControls || useEditorStore.getState().isPreviewMode || activeSceneCameraId(useEditorStore.getState())) return;
 
+        // The label catching up with the view, not someone picking a zoom.
+        if (viewZoomPercent(liveCamera, orbitControls.target) === newZoom) return;
+
         const isPerspective = liveCamera instanceof THREE.PerspectiveCamera;
         const isOrthographic = liveCamera instanceof THREE.OrthographicCamera;
-        const defaultDistance = 11.180339887498949;
 
         if (isPerspective) {
           const currentDist = liveCamera.position.distanceTo(
             orbitControls.target,
           );
-          const expectedDist = (defaultDistance * 100) / newZoom;
+          const expectedDist = (DEFAULT_VIEW_DISTANCE * 100) / newZoom;
 
           if (Math.abs(currentDist - expectedDist) > 0.01) {
             let direction = new THREE.Vector3().subVectors(
@@ -494,7 +487,8 @@ export function useViewportControls(
           if (Math.abs(orthoCam.zoom - expectedZoom) > 0.001) {
             orthoCam.zoom = expectedZoom;
             orthoCam.updateProjectionMatrix();
-            orbitControls.update();
+            // OrbitControls only notices its own orthographic zooms, and "change" saves the camera.
+            orbitControls.dispatchEvent({ type: "change" });
           }
         }
       },

@@ -167,7 +167,6 @@ export function EditorLayout({
     const { position, target, zoom } = DEFAULT_CAMERA_PROFILE;
     useEditorStore.getState().updateProfileData(DEFAULT_CAMERA_PROFILE_ID, { position, target, zoom });
     setEditorState({
-      viewportZoom: 100,
       activeProfileId: DEFAULT_CAMERA_PROFILE_ID,
       projectionMode: "perspective"
     });

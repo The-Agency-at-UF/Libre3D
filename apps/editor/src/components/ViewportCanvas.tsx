@@ -26,6 +26,7 @@ import { setWireframe } from "../viewport/entityMaterials";
 import { whenRendererReady } from "../viewport/rendererSettings";
 import { createRoomEnvironment } from "../viewport/sceneEnvironment";
 import { CameraManager } from "../viewport/CameraManager";
+import { viewZoomPercent } from "../viewport/viewZoom";
 import { ObjectManager } from "../viewport/ObjectManager";
 import { SceneCameraObject } from "../viewport/sceneCameraObject";
 import { followSceneCamera } from "../viewport/sceneCameraView";
@@ -254,6 +255,13 @@ export function ViewportCanvas() {
     // Tell OrbitControls to track the new camera object.
     orbitControlsRef.current.object = nextCamera;
     orbitControlsRef.current.update();
+
+    // The zoom label follows the view: another scene, camera, or projection has its own zoom. Not
+    // while looking through a scene camera, which has none.
+    if (!lookProjection) {
+      const viewportZoom = viewZoomPercent(nextCamera, orbitControlsRef.current.target);
+      if (useEditorStore.getState().viewportZoom !== viewportZoom) useEditorStore.getState().setEditorState({ viewportZoom });
+    }
 
     // Keep the nav gizmo pointed at whichever camera is now active —
     // ViewportGizmo doesn't follow cameraRef automatically (it holds a
