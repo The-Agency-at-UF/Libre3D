@@ -256,6 +256,9 @@ export function ViewportCanvas() {
     orbitControlsRef.current.object = nextCamera;
     orbitControlsRef.current.update();
 
+    // And the move gizmo, which otherwise sizes, picks, and drags its handles by the other projection.
+    if (transformControlsRef.current) transformControlsRef.current.camera = nextCamera;
+
     // The zoom label follows the view: another scene, camera, or projection has its own zoom. Not
     // while looking through a scene camera, which has none.
     if (!lookProjection) {
@@ -273,7 +276,7 @@ export function ViewportCanvas() {
       gizmoRef.current.update();
     }
     // lookThrough's id: a different camera, or none, re-syncs (not every edit of the same camera).
-  }, [cameraManager, activeProfile, projectionMode, lookProjection, lookThrough?.id, orbitControlsRef, cameraRef, gizmoRef]);
+  }, [cameraManager, activeProfile, projectionMode, lookProjection, lookThrough?.id, orbitControlsRef, transformControlsRef, cameraRef, gizmoRef]);
 
   // -- Sync Entities --
   useEffect(() => {
