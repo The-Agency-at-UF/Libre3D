@@ -163,6 +163,11 @@ export function useViewportControls(
         transformControls.axis = "XYZ";
     };
 
+    // The dots three draws where a drag began and where it is now. Both are sized for the object's
+    // distance, so the first grew into a big grey circle as the object was dragged far away.
+    const moveHelper = (transformControls as any)._gizmo?.helper?.translate as THREE.Object3D | undefined;
+    moveHelper?.remove(...moveHelper.children.filter(({ name }) => name === "START" || name === "END"));
+
     const helperObj = transformControls.getHelper();
     helperObj.userData.editorOnly = true; // never exported — see hideEditorOnlyObjects
     scene.add(helperObj);
