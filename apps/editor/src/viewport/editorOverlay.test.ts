@@ -50,6 +50,18 @@ describe("drawEditorOnlyObjects", () => {
     expect(seen[0].drawn.sort()).toEqual(["gizmo", "handle", "outline"]);
   });
 
+  it("leaves out what is hidden on another layer, also after it was drawn once", () => {
+    const { scene, handle } = makeScene();
+    const { renderer, seen } = recordingRenderer();
+    const camera = new THREE.PerspectiveCamera();
+
+    drawEditorOnlyObjects(renderer, scene, camera);
+    handle.layers.set(31);
+    drawEditorOnlyObjects(renderer, scene, camera);
+
+    expect(seen[1].drawn.sort()).toEqual(["gizmo", "outline"]);
+  });
+
   it("draws over what is on the canvas: no clearing and no background", () => {
     const { scene } = makeScene();
     const { renderer, seen } = recordingRenderer();

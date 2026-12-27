@@ -20,10 +20,12 @@ import type * as THREE from "three";
 import type { SceneRenderer } from "./rendererSettings";
 
 // Layer 0 is three's default, which everything stays on (raycasts and normal renders use it).
+const DEFAULT_LAYER = 0;
 const EDITOR_LAYER = 1;
 
 const putOnEditorLayer = (object: THREE.Object3D): void => {
-  object.layers.enable(EDITOR_LAYER);
+  // One taken off the default layer is hidden (the gizmo's guide lines, the camera looked through).
+  if (object.layers.isEnabled(DEFAULT_LAYER)) object.layers.enable(EDITOR_LAYER);
 };
 
 export const drawEditorOnlyObjects = (renderer: SceneRenderer, scene: THREE.Scene, camera: THREE.Camera): void => {
