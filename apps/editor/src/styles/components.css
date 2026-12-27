@@ -61,6 +61,31 @@
   opacity: 0.82;
 }
 
+/* The buttons above are hard-coded dark; light mode needs its own surfaces and text. */
+:root.light-theme .editor-action {
+  border-color: var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+:root.light-theme .editor-action:hover {
+  border-color: var(--accent);
+  background: var(--bg-hover);
+}
+
+:root.light-theme .editor-action--primary,
+:root.light-theme .editor-action--publish {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--text-on-accent);
+}
+
+:root.light-theme .editor-action--primary:hover,
+:root.light-theme .editor-action--publish:hover {
+  background: var(--accent);
+  filter: brightness(1.1);
+}
+
 .editor-meta {
   font-size: 0.8rem;
   color: rgba(226, 232, 240, 0.72);
@@ -305,17 +330,10 @@
   justify-content: flex-end;
 }
 
-/* The Export dialog's Play settings (PlaySettingsPanel), under either tab. The dialog is dark in
-   either theme, so the inspector's controls inside it take the dark theme's tokens (tokens.css). */
+/* The Export dialog's Play settings (PlaySettingsPanel), under either tab. Its hints explain the
+   controls, so they're drawn in the stronger of the two quiet text colours. */
 .play-settings {
-  --text-primary: #FFFFFF;
-  --text-secondary: rgba(255, 255, 255, 0.65);
-  --text-tertiary: rgba(255, 255, 255, 0.45);
-  --border-strong: rgba(255, 255, 255, 0.12);
-  --input-bg: rgba(2, 6, 23, 0.62);
-  --input-border: rgba(148, 163, 184, 0.22);
-  --input-border-focus: rgba(61, 255, 160, 0.55);
-  --input-focus-shadow: rgba(61, 255, 160, 0.12);
+  --text-tertiary: var(--text-secondary);
   color: var(--text-primary);
   display: flex;
   flex-direction: column;
@@ -411,6 +429,19 @@
 .modal-tab-btn.active {
   color: #3dffa0;
   border-bottom-color: #3dffa0;
+}
+
+:root.light-theme .modal-tab-btn {
+  color: var(--text-secondary);
+}
+
+:root.light-theme .modal-tab-btn:hover {
+  color: var(--text-primary);
+}
+
+:root.light-theme .modal-tab-btn.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
 }
 
 .modal-tab-content {
@@ -1450,7 +1481,8 @@
 }
 
 .btn-chip.primary:hover {
-  background: #4f5ce0;
+  background: var(--accent);
+  filter: brightness(1.1);
 }
 
 /* ── SCROLLABLE BODY ── */
@@ -1493,6 +1525,7 @@
   padding-top: 12px;
 }
 
+  color: var(--text-on-accent);
 /* Remove old bottom-border approach */
 .panel-body .section:not(:last-child) {
   border-bottom: none;
@@ -1665,7 +1698,7 @@ input[type="number"]:focus {
 
 .camera-dropdown-trigger:hover {
   border-color: var(--input-border-focus);
-  background: rgba(15, 23, 42, 0.98);
+  background: var(--bg-input);
 }
 
 .camera-dropdown-trigger:focus-visible {
@@ -1697,9 +1730,9 @@ input[type="number"]:focus {
   gap: 4px;
   padding: 6px;
   border-radius: var(--radius-sm);
-  border: 1px solid rgba(148, 163, 184, 0.22);
-  background: rgba(2, 6, 23, 0.98);
-  box-shadow: 0 18px 30px rgba(2, 6, 23, 0.36);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-main);
+  box-shadow: 0 8px 24px var(--backdrop-bg);
 }
 
 .camera-dropdown-row {
