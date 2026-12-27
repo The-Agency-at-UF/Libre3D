@@ -1,5 +1,7 @@
 import type { GizmoAxisOptions, GizmoOptions } from "three-viewport-gizmo";
 
+import { parseHex, toHex } from "../utils/colorSpaces";
+
 /**
  * ============================================================================
  * Navigation gizmo theming
@@ -111,6 +113,15 @@ function readColorToken(name: string, fallback: string): ParsedColor {
   return parseColor(raw && raw.trim() ? raw : fallback);
 }
 
+/** The solid color a see-through `wash` makes over `base`, as CSS would paint it. */
+function washOver(base: ParsedColor, wash: ParsedColor): string {
+  const under = parseHex(base.hex);
+  const over = parseHex(wash.hex);
+  if (!under || !over) return base.hex;
+  const mix = (channel: 0 | 1 | 2) => under[channel] + (over[channel] - under[channel]) * wash.alpha;
+  return toHex([mix(0), mix(1), mix(2)]);
+}
+
 /** Builds the shared per-axis option block: a solid color ball with a
  *  white-on-color label (matching how selected/accent UI elsewhere in the
  *  app flips label text to `--text-on-accent` against a solid fill — see
@@ -174,6 +185,7 @@ function negativeAxis(
  */
 export function buildGizmoTheme(): GizmoOptions {
   const bgPanel = readColorToken("--bg-panel", "rgba(30, 30, 35, 0.72)");
+  const bgHover = readColorToken("--bg-hover", "rgba(255, 255, 255, 0.08)");
   const accent = readColorToken("--accent", "#0A84FF");
   const textOnAccent = readColorToken("--text-on-accent", "#ffffff");
   const textTertiary = readColorToken(
@@ -204,8 +216,9 @@ export function buildGizmoTheme(): GizmoOptions {
       color: bgPanel.hex,
       opacity: bgPanel.alpha,
       hover: {
-        color: "var(--bg-hover)",
-        opacity: 1, // same faint-wash intensity family as --accent-dim (0.1–0.16)
+        // Mixed here: Three.js can't read a CSS variable, and has no layer to lay the wash on.
+        color: washOver(bgPanel, bgHover),
+        opacity: 1,
       },
     },
 
