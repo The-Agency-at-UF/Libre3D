@@ -30,6 +30,7 @@ import { publishScene, PublishError } from "../utils/publishScene";
 import { downloadSceneFile } from "../utils/sceneFileTransfers";
 import { ApiAuthError } from "../utils/apiFetch";
 import { toggleTheme } from "../utils/theme";
+import { DEFAULT_CAMERA_PROFILE, DEFAULT_CAMERA_PROFILE_ID } from "../scene/defaults";
 
 //import tsx hook for editor store
 import { useEditorStore } from "../store/useEditorStore";
@@ -161,10 +162,13 @@ export function EditorLayout({
     }
   };
 
+  // Where the personal camera looks from, not its lens (Camera Settings) or its Play settings.
   const handleResetCamera = () => {
+    const { position, target, zoom } = DEFAULT_CAMERA_PROFILE;
+    useEditorStore.getState().updateProfileData(DEFAULT_CAMERA_PROFILE_ID, { position, target, zoom });
     setEditorState({
       viewportZoom: 100,
-      activeProfileId: "personal",
+      activeProfileId: DEFAULT_CAMERA_PROFILE_ID,
       projectionMode: "perspective"
     });
   };
