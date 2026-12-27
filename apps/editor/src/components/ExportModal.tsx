@@ -40,12 +40,21 @@ export function ExportModal({
   const shareUrl = publishId ? shareUrlFor(publishId) : null;
 
   return (
-    <div className="editor-modal-backdrop" role="presentation" onClick={() => setIsModalOpen(false)}>
+    // A native dialog, so the browser moves focus in, keeps Tab inside, and hears Escape.
+    <dialog
+      ref={(dialog) => {
+        if (dialog && !dialog.open) dialog.showModal();
+      }}
+      className="editor-modal-backdrop"
+      aria-labelledby="modal-dialog-title"
+      onClick={() => setIsModalOpen(false)}
+      onCancel={(event) => {
+        event.preventDefault();
+        setIsModalOpen(false);
+      }}
+    >
       <section
         className="editor-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="modal-dialog-title"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="modal-tabs">
@@ -154,6 +163,6 @@ export function ExportModal({
           </button>
         </div>
       </section>
-    </div>
+    </dialog>
   );
 }

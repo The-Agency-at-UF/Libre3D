@@ -290,6 +290,22 @@
   z-index: 40;
 }
 
+/* As a <dialog> (the Export dialog): without the browser's own size, border, and dimming. */
+dialog.editor-modal-backdrop {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  color: inherit;
+}
+
+dialog.editor-modal-backdrop::backdrop {
+  background: none;
+}
+
 .editor-modal {
   width: min(560px, 100%);
   display: grid;
