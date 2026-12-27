@@ -31,7 +31,7 @@ export function useHotkeys({ onDuplicate, onNewFile, onSave }: UseHotkeysProps =
       // text to undo, so it steps history like everywhere else.
       const activeEl = document.activeElement;
       const holdsNoText = activeEl?.tagName === "INPUT" && ["range", "checkbox"].includes((activeEl as HTMLInputElement).type);
-      const isUndo = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z";
+      const isUndo = (event.ctrlKey || event.metaKey) && ["z", "y"].includes(event.key.toLowerCase());
       if (
         activeEl &&
         !(holdsNoText && isUndo) &&
@@ -93,6 +93,13 @@ export function useHotkeys({ onDuplicate, onNewFile, onSave }: UseHotkeysProps =
           } else {
             useEditorStore.temporal.getState().undo();
           }
+          return;
+        }
+
+        // Windows' other redo (Cmd+Y is a Mac browser's history).
+        if (key === "y" && event.ctrlKey) {
+          event.preventDefault();
+          if (!useEditorStore.getState().readOnlyReason) useEditorStore.temporal.getState().redo();
           return;
         }
 
