@@ -13,6 +13,7 @@ import { TransformControls } from "three/examples/jsm/controls/TransformControls
 import { selectViewedObjectState, useEditorStore } from "../../store/useEditorStore";
 import { getEntityIndex } from "../../scene/entityIndex";
 import { activeSceneCameraId } from "../../scene/activeCamera";
+import { aimRaycaster } from "../pickEntity";
 import { resolveState, unwrapRotation } from "../../animation/objectStates";
 
 export function useViewportControls(
@@ -135,6 +136,10 @@ export function useViewportControls(
         | THREE.Object3D
         | undefined
     )?.children.find((handle) => handle.name === "XYZ");
+    // The gizmo's own raycaster, so its handles can be grabbed wherever they're drawn.
+    const gizmoRaycaster = transformControls.getRaycaster();
+    gizmoRaycaster.setFromCamera = (pointer, camera) => aimRaycaster(gizmoRaycaster, pointer, camera);
+
     const centerRaycaster = new THREE.Raycaster();
     const centerPointer = new THREE.Vector2();
     const pointerHover = transformControls.pointerHover.bind(transformControls);
@@ -148,7 +153,8 @@ export function useViewportControls(
         transformControls.axis === null
       )
         return;
-      centerRaycaster.setFromCamera(
+      aimRaycaster(
+        centerRaycaster,
         centerPointer.set(pointer.x, pointer.y),
         transformControls.camera,
       );
@@ -185,6 +191,8 @@ export function useViewportControls(
         const isOrthographicCamera =
           liveCamera instanceof THREE.OrthographicCamera;
 
+        // Not near and far: orbiting doesn't change them, and the orthographic camera's near isn't
+        // the profile's (orthographicNear).
         const nextData = {
           position: [
             liveCamera.position.x,
@@ -196,14 +204,6 @@ export function useViewportControls(
             orbitControls.target.y,
             orbitControls.target.z,
           ] as [number, number, number],
-          near:
-            isPerspectiveCamera || isOrthographicCamera
-              ? liveCamera.near
-              : nextProfile.near,
-          far:
-            isPerspectiveCamera || isOrthographicCamera
-              ? liveCamera.far
-              : nextProfile.far,
           fov: isPerspectiveCamera
             ? (liveCamera as THREE.PerspectiveCamera).fov
             : nextProfile.fov,

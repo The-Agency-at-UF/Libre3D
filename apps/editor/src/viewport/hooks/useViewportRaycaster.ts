@@ -94,7 +94,8 @@ export function useViewportRaycaster(
         // the camera can still land inside the NDC range after the perspective divide's
         // sign flip, which would otherwise let box-select grab off-screen objects.
         camSpace.copy(worldPos).applyMatrix4(camera.matrixWorldInverse);
-        if (camSpace.z > 0) return;
+        // (Behind the near plane, that is: an orthographic view draws behind the camera too.)
+        if (camSpace.z > -(camera as THREE.PerspectiveCamera | THREE.OrthographicCamera).near) return;
 
         const projected = worldPos.clone().project(camera);
         const screenX = rect.left + ((projected.x + 1) / 2) * rect.width;

@@ -32,6 +32,7 @@ import {
 import { removeContour, replaceContour, shapeContours } from "../../paths/shapeGeometry";
 import { PathEditOverlay } from "../PathEditOverlay";
 import type { ObjectManager } from "../ObjectManager";
+import { aimRaycaster } from "../pickEntity";
 
 const PICK_RADIUS = 8; // pixels from a dot's centre that still pick it
 const DRAG_THRESHOLD = 3; // pixels a press moves before it's a drag
@@ -208,7 +209,7 @@ export function useViewportPenTool(
     const rayAt = (clientX: number, clientY: number) => {
       const rect = canvasRect();
       const ndc = new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
-      raycaster.setFromCamera(ndc, cameraRef.current);
+      aimRaycaster(raycaster, ndc, cameraRef.current);
       return raycaster.ray;
     };
 

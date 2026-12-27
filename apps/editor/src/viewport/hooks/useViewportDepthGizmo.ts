@@ -17,6 +17,7 @@ import {
   type SpreadCircle,
 } from "../../utils/depthGizmo";
 import type { ObjectManager } from "../ObjectManager";
+import { aimRaycaster } from "../pickEntity";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CONE_LIFT = 22; // pixels the near and far markers sit above their place on the axis
@@ -156,7 +157,7 @@ export function useViewportDepthGizmo(
     const rayAt = (event: PointerEvent) => {
       const rect = canvas.getBoundingClientRect();
       const ndc = new THREE.Vector2(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
-      raycaster.setFromCamera(ndc, cameraRef.current);
+      aimRaycaster(raycaster, ndc, cameraRef.current);
       return raycaster.ray.clone();
     };
 
